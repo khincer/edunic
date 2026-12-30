@@ -47,8 +47,8 @@ DevPulse snapshot on 30 December 2026. Project 9e73f241-e960-472c-8fff-34fc56ce2
 
 | DevPulse ID | Task | Status | Acceptance evidence |
 |---|---|---|---|
-| 8032ff17-21c9-431e-8bf2-9e0d2fd45b09 | P0 — Finish existing CI stabilization without duplicating work | in_progress | Review existing CI work first. Add clean build, role, transport and migration checks. |
+| 8032ff17-21c9-431e-8bf2-9e0d2fd45b09 | P0 — Finish existing CI stabilization without duplicating work | in_progress | Review existing CI work first. Use the [runtime audit checks](feasibility/runtime-security-evidence.md) for clean install, role, transport, artifact and migration checks. |
 | 7eb057d5-b92e-4d70-9e61-3a58772a716c | P0 — End-to-end pilot acceptance and release sign-off | todo | Require school sign-off, provider inventory and safe rollback before retirement. |
-| 9f07ba84-eecd-4cff-8342-dca9e3611bbd | P0 — Runtime dependency/security validation | todo | Audit production dependencies, startup, memory, CPU, TLS and file handling. |
+| 9f07ba84-eecd-4cff-8342-dca9e3611bbd | P0 — Runtime dependency/security validation | todo | [Local audit and deployment gates](deployment/runtime-security-audit.md). Prioritize dependency upgrades, enrollment writes, recipient authorization, idempotency and data protection. Hosted startup, CPU, memory, TLS and isolation still need evidence. |
 | 03559077-92fa-4291-b69f-0ad3d0bfe387 | P0 — Verify restore, observability and safe upgrade | todo | Restore encrypted backups within agreed limits and rehearse independent upgrades. |
 | aebea5cd-1cc6-4af0-b1ea-b1899a3f655a | P2 — Document deferred product features | todo | Record offline attendance, student access and integrations separately from exclusions. |

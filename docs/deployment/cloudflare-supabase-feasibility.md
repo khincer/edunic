@@ -4,6 +4,8 @@
 
 Plan static assets and a dedicated Supabase PostgreSQL project per school. Start implementation with static frontend parity and provider-neutral CI. Keep the existing Node API, Redis Streams and BullMQ topology while the API and durable delivery gates are open. The current Fastify application failed to start under local Workers, so the overall Cloudflare deployment remains blocked. The $30 baseline depends on resolving that gate. [Cost model](quotas-and-costs.md)
 
+The [runtime dependency and security audit](runtime-security-audit.md) records the patched-Node prerequisites, application security findings and evidence required before a new Worker trial.
+
 ## Current provider evidence
 
 The reviewed documentation starts at `d3df0ce1a7a572201ea90f114d9f36363a51cae6`. Committed `main` was `7a116a290fc3ad86fff6bb578f167a6457472c14`. Git reports no differences between them under `apps`, `libs`, the root package manifests, `tools` or `docker-compose.yml`.
