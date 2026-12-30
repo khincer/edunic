@@ -1,0 +1,8 @@
+{
+  "name": "edunic-feasibility-pdf-standalone",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["enable_nodejs_http_server_modules"],
+  "workers_dev": false,
+  "alias": { "pdfkit": "../../node_modules/pdfkit/js/pdfkit.standalone.js" },
+}

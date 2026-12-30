@@ -1,0 +1,10 @@
+{
+  "name": "edunic-feasibility-assets",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "assets": {
+    "directory": "../../apps/edunic-fe/out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

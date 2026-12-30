@@ -12,7 +12,7 @@ DevPulse snapshot on 30 December 2026. Project 9e73f241-e960-472c-8fff-34fc56ce2
 | 9a614aa7-9f7a-4f1b-93ec-a09a81fa5408 | P0 — Replace outdated SaaS specification and roadmap | in_progress | Reconcile both Word editions, ADRs, role guides and task IDs against main. |
 | ca44a361-4c3c-45a1-b641-a66e7c00bae8 | P0 — Deterministic school and first-director provisioning | todo | Verify one school and first director across retries, concurrency and partial failure. |
 | 787cff1e-4154-472c-b2af-e9fe6d83caa5 | P0 — Guard destructive demo and administrative bootstrap | todo | Block demo seeding and command execution in operational installations. |
-| bcd783e0-6b8e-4450-9718-a3c388dc3bc9 | P0 — Plan Cloudflare + Supabase per-school deployment and Railway retirement | todo | Inventory providers. Prove static routing, HTTP bridge, hashing, PDF and database budgets. |
+| bcd783e0-6b8e-4450-9718-a3c388dc3bc9 | P0 — Plan Cloudflare + Supabase per-school deployment and Railway retirement | todo | [Local feasibility and provider inventory](deployment/cloudflare-supabase-feasibility.md). Fastify compatibility, hosted budgets, recovery and Railway ownership remain release gates. |
 
 ## 02 · Security, access and child-data protection
 
