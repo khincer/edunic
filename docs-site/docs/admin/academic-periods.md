@@ -11,18 +11,18 @@ Create the school terms that enrollments, grades, and reports hang off.
 
 ## Prerequisites
 
-- `admin` role (teachers and parents can read periods, but only admins can change them).
+- Administrative role (teachers and parents can read periods, but only admins can change them).
 - A year between 2000 and 2100 and a term between 1 and 4.
 
 ## In the app
 
-1. Open `/admin/academic-periods`. The page title is **School calendar terms**.
-2. In **New period**, fill:
+1. Open `/admin/academic-periods`. The page title is **Calendario escolar**.
+2. In **Nuevo período**, fill:
    - **Year** — for example `2026`,
    - **Term** — `1` to `4`,
    - **Start date** — optional date picker,
    - **End date** — optional date picker.
-3. Select **Create period**. The right-hand list refreshes.
+3. Select **Crear período**. The right-hand list refreshes.
 4. The list is sorted by year descending and shows `YYYY Term N` with the date range. A
    period with no dates shows `No start` and `No end`.
 5. Select **Refresh** to reload the list.
@@ -86,7 +86,6 @@ untouched.
 {
   "data": {
     "id": "<uuid>",
-    "institutionId": "<uuid>",
     "year": 2026,
     "term": 1,
     "startDate": "2026-02-01T00:00:00.000Z",
@@ -108,8 +107,8 @@ Create returns `201`; list returns `{ "data": [ ... ], "hasMore": false, "nextCu
 | 401 | `UNAUTHORIZED` | `Authentication is required` / `Token expired` | Sign in again |
 | 403 | `FORBIDDEN` | `You do not have permission to perform this action` | Teacher or parent tried to write |
 | 404 | `NOT_FOUND` | `Academic period not found` | Wrong UUID |
-| 409 | `CONFLICT` | `Academic period already exists for this year and term` | One period per year and term per institution |
-| 409 | `CONFLICT` | `Academic period cannot be deleted while enrollments exist` | Remove or move the enrollments first |
+| 409 | `CONFLICT` | `Academic period already exists for this year and term` | One period per year and term |
+| 409 | `CONFLICT` | `Academic period cannot be deleted while enrollments exist` | Preserve the period and review linked enrollment history |
 
 ## What is not available yet
 

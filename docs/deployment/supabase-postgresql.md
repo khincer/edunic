@@ -1,0 +1,7 @@
+# PostgreSQL connectivity | Proposed
+
+Use one Supabase project per installation. Keep Drizzle and application-owned roles. Disable the unused [Data API](https://supabase.com/docs/guides/database/hardening-data-api). Use distinct least-privilege database roles for API, consumers, backups and migrations. Verify certificates and restrict ingress to supported trusted paths. Never expose connection URLs to browser builds.
+
+Connect [Hyperdrive](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/) to direct PostgreSQL. Disable query caching across bindings because [writes do not invalidate cached reads](https://developers.cloudflare.com/hyperdrive/reference/faq/). Acquire and release clients per request, pin transactions to one client and bound aggregate connections. Test immediate role revocation, balances, claims, retries and connection loss.
+
+Use direct TLS port 5432 for tools/migrate.ts and logical backups. Direct networking defaults to IPv6. The paid IPv4 option replaces IPv6. For IPv4-only CI test the shared session pooler on 5432 against disposable data for DDL, locks, transactions, rollback and journal parity. Avoid transaction pooling on 6543 for migrations. If parity fails require IPv6 or approved paid networking. See [connection modes](https://supabase.com/docs/guides/database/connecting-to-postgres) and the [migration runbook](../migrations-runbook.md).

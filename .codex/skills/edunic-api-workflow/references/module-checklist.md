@@ -5,9 +5,9 @@ Use this checklist when implementing a new Edunic API module.
 ## Before Coding
 
 1. Create a new branch for the module request.
-2. Review `AGENTS.md` for roadmap order and tenant rules.
+2. Review `AGENTS.md` for the school boundary and current roadmap.
 3. Inspect an existing module in `apps/edunic-api/src/modules/`.
-4. Confirm whether the entity is tenant-root or tenant-scoped.
+4. Identify the role and relationship checks for the entity.
 
 ## Implementation
 
@@ -27,6 +27,6 @@ Use this checklist when implementing a new Edunic API module.
 
 ## Data Safety
 
-- Never query tenant-owned records without `institution_id`.
+- Check ownership on list and detail operations.
 - Never place business logic directly in route handlers.
 - Never delete records that still have dependent academic data without an explicit rule.

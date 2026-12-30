@@ -15,7 +15,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'admin/overview',
-        'admin/institutions',
+        'admin/school-settings',
         'admin/academic-periods',
         'admin/students-and-guardians',
         'admin/enrollments',

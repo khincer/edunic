@@ -1,5 +1,7 @@
 # Railway Portfolio Demo
 
+> **Legacy configuration only.** Do not deploy from this snapshot. See the [transition plan](railway-cutover-rollback.md). The current worker requires Redis Streams. Demo seeding targets one synthetic school. Verify live hosting separately.
+
 Use this setup for a public portfolio demo. It deploys the API, the unified web app, and a separate PostgreSQL database inside one Railway project.
 
 ## Services
@@ -55,14 +57,9 @@ The API demo config runs this before startup:
 npm run db:migrate && npm run db:seed
 ```
 
-The seed script is idempotent and creates demo institutions, users, students, enrollments, grades, attendance, extensions, and feature flags. Demo login accounts:
+Treat the seed as potentially destructive. It creates a demo school, users, students, enrollments, grades, attendance, extensions, and feature flags. Use approved synthetic credentials from the demo operator.
 
-- `admin@central.edu` / `admin1234`
-- `teacher@central.edu` / `teacher1234`
-- `parent@central.edu` / `parent1234`
-- `admin@north.edu` / `admin1234`
-
-Use `/railway.api.json` instead of `/railway.demo-api.json` for non-demo environments where automatic seeding is not desired.
+The legacy `/railway.api.json` runs migrations without the demo seed. Verify pending scripts before any approved use.
 
 ## Verification
 

@@ -1,0 +1,7 @@
+# Fastify on Workers | Proposed experiment
+
+Build an isolated bridge using [Node HTTP compatibility](https://developers.cloudflare.com/workers/runtime-apis/nodejs/http/). Pin the compatibility date. Separate Fastify registration from apps/edunic-api/src/main.ts listening. Exclude bootstrap.service.ts child processes and move the outbox timer to [bounded reconciliation](background-processing.md). Audit native modules, dynamic imports, filesystem and font assets, process environment, Redis dependencies and raw sockets.
+
+Compare Node and Worker responses for login, JWT refresh of role context, invalid schemas, errors, CORS preflight, unauthorized origins, streaming, aborts, large bodies, downloads, reports and receipts. Preserve validation hooks and request lifetimes. Exercise revoked access and immediate reads through [uncached Hyperdrive](supabase-postgresql.md). Verify no pooled identity leaks.
+
+Benchmark cold and warm requests, concurrent logins, password creation and worst-case PDFKit documents. Both PDF services concatenate buffers. Preserve scryptSync parameters, timing-safe comparison and existing hashes. Record p50/p95/p99 CPU, peak isolate memory, startup, bundle, subrequests and statements. Proposed Free margins are p99 under 8 ms and peak below 100 MB. Compare with [limits](quotas-and-costs.md). Block on auth drift or lost requests. Assess Paid for CPU overruns. Memory or adapter failure requires explicit runtime review.

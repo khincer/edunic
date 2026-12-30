@@ -1,6 +1,8 @@
 # Railway Staging Deployment
 
-This repo uses Railway for staging deployments. The monorepo should be deployed as two Railway services from the same GitHub repository:
+> **Legacy configuration only.** Do not deploy from this snapshot. See the [transition plan](railway-cutover-rollback.md). The current worker requires Redis Streams. Demo seeding targets one synthetic school. Verify live hosting separately.
+
+This guide describes a possible Railway configuration. The monorepo should be deployed as two Railway services from the same GitHub repository:
 
 - `edunic-api-staging` for the Fastify API
 - `edunic-web-staging` for the unified Next.js frontend
@@ -77,5 +79,5 @@ If the API pre-deploy migration fails, first confirm the API service has `DATABA
 
 - Do not run schema changes manually in Railway. Add migrations and let the API pre-deploy command run them.
 - Use `docs/deployment/railway-portfolio-demo.md` for the public portfolio demo setup with seeded demo data.
-- Redis is still not required for the current staging setup. Add a Railway Redis service later when the event bus is switched to Redis.
+- The earlier two-service example omits the worker and Redis. It cannot validate background delivery.
 - Keep `NEXT_PUBLIC_API_URL` pointed at the public API URL because browser requests originate from the user's device, not Railway private networking.

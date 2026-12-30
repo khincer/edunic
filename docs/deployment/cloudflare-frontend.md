@@ -1,0 +1,7 @@
+# Static frontend | Feasibility gate
+
+At 7a116a2, apps/edunic-fe/next.config.js selects standalone output. The 28 page routes include a redirect from /admin to /admin/dashboard. The root layout loads Google fonts. src/lib/config.ts reads NEXT_PUBLIC_API_URL and src/lib/auth.ts stores sessions in localStorage. No bracketed routes, middleware, route handlers or explicit server actions surfaced in the source scan. Verify actual build behavior.
+
+Export from the Nx root and inspect all HTML and assets for secrets and records. Test hard refresh and direct entry for every page, redirects, query strings, navigation history, missing pages, download names, cross-tab logout, expired tokens and wrong-role denial. Confirm role-dependent data only loads from the API. Cache immutable assets separately from private responses.
+
+Only use [Static Assets](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) after parity. Otherwise benchmark [OpenNext](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/) and evaluate vinext maturity separately. Measure SSR CPU and bundle size. No automatic rewrite. [Appwrite Sites](https://appwrite.io/docs/products/sites/quick-start/nextjs) is development-only with 5 GB monthly bandwidth and [inactivity pausing](https://appwrite.io/changelog/entry/2026-02-20-1) after seven days without development activity. Exclude [Vercel Hobby](https://vercel.com/legal/terms) from commercial budgets.
