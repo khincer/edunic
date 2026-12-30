@@ -14,7 +14,7 @@ This guide describes a possible Railway configuration. The monorepo should be de
 - `railway.api.json` configures the API service build, migration, start command, health check, and watch paths.
 - `railway.demo-api.json` configures the API for portfolio demos and runs migrations plus the seed script before startup.
 - `railway.web.json` configures the frontend service build, start command, health check, and watch paths.
-- `.github/workflows/railway-ci.yml` runs build and lint checks for both `api` and `edunic-fe`.
+- `.github/workflows/railway-ci.yml` runs provider-neutral CI for the Node API, Redis worker and both frontend build modes. See the [CI commands and local evidence](../feasibility/ci-stabilization.md).
 
 ## Railway setup
 

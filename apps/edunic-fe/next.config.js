@@ -17,7 +17,7 @@ const nextConfig = {
   // Use this to set Nx-specific options
   // See: https://nx.dev/recipes/next/next-config-setup
   nx: {},
-  output: 'standalone',
+  output: process.env.EDUNIC_STATIC_EXPORT === '1' ? 'export' : 'standalone',
 };
 
 const plugins = [

@@ -10,7 +10,7 @@ const standaloneAppRoot = resolve(
 );
 const serverPath = resolve(standaloneAppRoot, 'server.js');
 
-process.env.HOSTNAME = '0.0.0.0';
+process.env.HOSTNAME = process.argv.includes('--loopback') ? '127.0.0.1' : '0.0.0.0';
 
 copyIfExists(
   resolve(appRoot, '.next/static'),
