@@ -1,4 +1,4 @@
-﻿import { sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { db } from '@edunic/source/db';
 import { featureFlags } from '@edunic/source/db/schema';
 import { createTestApp, createHttpClient } from '../helpers/app.js';
@@ -13,6 +13,7 @@ import {
 describe('feature flag routes (global, single school)', () => {
   let app: Awaited<ReturnType<typeof createTestApp>>;
   let client: ReturnType<typeof createHttpClient>;
+  let institution: Awaited<ReturnType<typeof createInstitutionFixture>>;
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -21,6 +22,7 @@ describe('feature flag routes (global, single school)', () => {
 
   beforeEach(async () => {
     await resetTestDatabase();
+    institution = await createInstitutionFixture();
     await db.insert(featureFlags).values([
       { key: 'parent_portal', defaultValue: false },
       { key: 'teacher_gradebook', defaultValue: true },
@@ -32,7 +34,6 @@ describe('feature flag routes (global, single school)', () => {
   });
 
   async function headersFor(role: UserRole) {
-    const institution = await createInstitutionFixture();
     const user = await createUserFixture({
       role,
     });

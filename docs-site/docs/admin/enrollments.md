@@ -12,15 +12,15 @@ student is promoted or retained.
 
 ## Prerequisites
 
-- `admin` or `teacher` role to write; all three roles can read.
+- Administrative or teacher access to write. Reads require appropriate record access.
 - The student UUID, the academic period UUID, and optionally the classroom UUID.
-- A classroom and period that belong to the same institution.
+- A classroom and period that belong to the same school.
 
 ## In the app
 
 ### Review enrollments
 
-1. Open `/admin/enrollments`. The page title is **Enrollment roster**.
+1. Open `/admin/enrollments`. The page title is **Listado de matrículas**.
 2. Use the **active**, **completed**, and **withdrawn** buttons to filter. The selected
    status is highlighted.
 3. Each row shows the student's full name, the status, the classroom id (or `unassigned`),
@@ -41,7 +41,6 @@ Create an enrollment:
 ```bash
 curl -X POST "http://localhost:3000/enrollments" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Institution-Id: $INSTITUTION_ID" \
   -H "Content-Type: application/json" \
   -d '{
     "studentId": "30000000-0000-0000-0000-000000000001",
@@ -56,7 +55,6 @@ Change classroom or status:
 ```bash
 curl -X PATCH "http://localhost:3000/enrollments/$ENROLLMENT_ID" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "X-Institution-Id: $INSTITUTION_ID" \
   -H "Content-Type: application/json" \
   -d '{ "status": "completed" }'
 ```
@@ -65,16 +63,14 @@ Evaluate promotion for the enrollment:
 
 ```bash
 curl -X POST "http://localhost:3000/enrollments/$ENROLLMENT_ID/promotion" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-Institution-Id: $INSTITUTION_ID"
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 List with filters:
 
 ```bash
 curl "http://localhost:3000/enrollments?academicPeriodId=$PERIOD_ID&status=active&limit=50" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-Institution-Id: $INSTITUTION_ID"
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 Required body fields:
@@ -93,7 +89,6 @@ Create returns `201`:
 {
   "data": {
     "id": "<enrollment uuid>",
-    "institutionId": "<uuid>",
     "studentId": "<uuid>",
     "academicPeriodId": "<uuid>",
     "classroomId": "<uuid or null>",
@@ -138,12 +133,12 @@ enrollment.
 | 400 | `VALIDATION_ERROR` | `At least one field must be provided` | Empty PATCH |
 | 401 | `UNAUTHORIZED` | `Authentication is required` / `Token expired` | Sign in again |
 | 403 | `FORBIDDEN` | `You do not have permission to perform this action` | Parent tried to write |
-| 404 | `NOT_FOUND` | `Student not found` | Student is not in this institution |
-| 404 | `NOT_FOUND` | `Academic period not found` | Period is not in this institution |
-| 404 | `NOT_FOUND` | `Classroom not found` | Classroom is not in this institution |
+| 404 | `NOT_FOUND` | `Student not found` | Student is not in this school |
+| 404 | `NOT_FOUND` | `Academic period not found` | Period is not in this school |
+| 404 | `NOT_FOUND` | `Classroom not found` | Classroom is not in this school |
 | 404 | `NOT_FOUND` | `Enrollment not found` | Wrong enrollment UUID |
 | 409 | `CONFLICT` | `Student is already enrolled in this academic period` | One enrollment per student per period |
-| 409 | `CONFLICT` | `Enrollment cannot be deleted while grades or attendance records exist` | Delete the dependent records first |
+| 409 | `CONFLICT` | `Enrollment cannot be deleted while grades or attendance records exist` | Preserve history and review the enrollment status |
 
 ## What is not available yet
 
@@ -151,5 +146,5 @@ enrollment.
   `promotionStatus`; it does not create an enrollment in the next academic period. Create
   the next period's enrollment yourself.
 - No bulk enrolment or CSV import.
-- No enrol or promotion controls in the web app.
+- The enrollment list has no promotion control. See [student registration](students-and-guardians.md) for intake.
 - No waitlist, transfer, or withdrawal reason.

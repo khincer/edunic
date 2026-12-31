@@ -36,6 +36,13 @@ describe('school profile routes', () => {
     };
   }
 
+  it('keeps GET and PATCH closed on an unprovisioned database', async () => {
+    const director = await createUserFixture({ role: 'director' });
+    const headers = await createAuthHeaders({ userId: director.id });
+    expect((await client.get('/school-profile').set(headers)).status).toBe(404);
+    expect((await client.patch('/school-profile').set(headers).send({ name: 'Fixture' })).status).toBe(404);
+  });
+
   it('returns the school profile to an admin', async () => {
     const { headers } = await createAdmin();
 
@@ -92,9 +99,9 @@ describe('school profile routes', () => {
   it('has exactly one profile: there is nothing to pick from', async () => {
     const { headers } = await createAdmin();
 
-    // A second row is not part of the product any more, and the endpoint
-    // never exposes one.
-    await createInstitutionFixture('Another School');
+    await expect(createInstitutionFixture('Another School')).rejects.toMatchObject({
+      cause: { code: '23505' },
+    });
 
     const response = await client.get('/school-profile').set(headers);
 

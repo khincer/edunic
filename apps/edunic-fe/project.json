@@ -9,15 +9,31 @@
       "executor": "nx:run-commands",
       "dependsOn": ["^build"],
       "cache": true,
-      "inputs": ["default", "^production", { "externalDependencies": ["next"] }],
+      "inputs": [
+        "default",
+        "^production",
+        { "env": "NEXT_PUBLIC_API_URL" },
+        { "env": "EDUNIC_STATIC_EXPORT" },
+        { "externalDependencies": ["next"] }
+      ],
       "outputs": [
         "{workspaceRoot}/apps/edunic-fe/.next/!(cache)/**/*",
         "{workspaceRoot}/apps/edunic-fe/.next/!(cache)"
       ],
       "options": {
-        "cwd": "apps/edunic-fe",
+        "cwd": ".",
         "tty": false,
-        "command": "next build"
+        "command": "next build apps/edunic-fe"
+      }
+    },
+    "export": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "outputs": ["{workspaceRoot}/apps/edunic-fe/out"],
+      "options": {
+        "cwd": ".",
+        "command": "next build apps/edunic-fe",
+        "env": { "EDUNIC_STATIC_EXPORT": "1" }
       }
     },
     "dev": {

@@ -1,30 +1,40 @@
 import { execSync } from 'node:child_process';
 import dotenv from 'dotenv';
-import { getCliErrorMessage, parseFlags, renderHelp, requireEnv } from './cli-utils.js';
+import { getCliErrorMessage, parseFlags, renderHelp } from './cli-utils.js';
+import { openDemoDatabase } from './demo-target.js';
 
-dotenv.config();
+async function main() {
+  dotenv.config();
 
-const flags = parseFlags(process.argv.slice(2), []);
+  const flags = parseFlags(process.argv.slice(2), []);
 
-if (flags.help) {
-  renderHelp(
-    'Drop, recreate, and reseed the database.',
-    ['npm run db:reset'],
-    [],
-  );
-  process.exit(0);
-}
+  if (flags.help) {
+    renderHelp(
+      'Drop, recreate, and reseed a local demo database. Never use it for a real school.',
+      ['EDUNIC_DEMO_DATABASE_URL=postgres://user:pass@127.0.0.1:5432/edunic_demo npm run db:reset'],
+      [],
+    );
+    return;
+  }
 
-requireEnv('DATABASE_URL');
+  const { databaseUrl, pool } = await openDemoDatabase(process.env);
+  await pool.end();
 
-try {
+  // drizzle-kit reads DATABASE_URL; the seed checks that both URLs agree.
+  const options = {
+    stdio: 'inherit' as const,
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+  };
+
   console.log('Resetting database...');
-  execSync('npx drizzle-kit drop --config=libs/db/src/drizzle.config.ts', { stdio: 'inherit' });
-  execSync('npx drizzle-kit migrate --config=libs/db/src/drizzle.config.ts', { stdio: 'inherit' });
-  execSync('npx tsx tools/seed.ts', { stdio: 'inherit' });
+  execSync('npx drizzle-kit drop --config=libs/db/src/drizzle.config.ts', options);
+  execSync('npx drizzle-kit migrate --config=libs/db/src/drizzle.config.ts', options);
+  execSync('npx tsx tools/seed.ts', options);
 
   console.log('Database reset complete.');
-} catch (err) {
-  console.error('Reset failed:', getCliErrorMessage(err));
-  process.exit(1);
 }
+
+main().catch((error) => {
+  console.error('Reset failed:', getCliErrorMessage(error));
+  process.exitCode = 1;
+});

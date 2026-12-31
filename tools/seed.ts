@@ -1,9 +1,9 @@
 import dotenv from 'dotenv';
-import { db as defaultDb } from '../libs/db/src/index.js';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { hashPassword } from '../libs/domain/src/auth/application/password.js';
-import { getCliErrorMessage, parseFlags, renderHelp, requireEnv } from './cli-utils.js';
+import { getCliErrorMessage, parseFlags, renderHelp } from './cli-utils.js';
+import { demoIdentity, openDemoDatabase } from './demo-target.js';
 import {
   academicPeriods,
   assignments,
@@ -35,14 +35,8 @@ import {
 } from '../libs/db/src/schema/index.js';
 
 const ids = {
-  institution: '00000000-0000-0000-0000-000000000001',
-  users: {
-    centralAdmin: '70000000-0000-0000-0000-000000000001',
-    centralTeacher: '70000000-0000-0000-0000-000000000002',
-    centralParent: '70000000-0000-0000-0000-000000000003',
-    centralViceDirector: '70000000-0000-0000-0000-000000000004',
-    centralSubdirector: '70000000-0000-0000-0000-000000000005',
-  },
+  institution: demoIdentity.institution.id,
+  users: demoIdentity.users,
   userRoles: {
     centralAdmin: '72000000-0000-0000-0000-000000000001',
     centralTeacher: '72000000-0000-0000-0000-000000000002',
@@ -59,10 +53,7 @@ const ids = {
     central5A: '20000000-0000-0000-0000-000000000001',
     central5B: '20000000-0000-0000-0000-000000000002',
   },
-  students: {
-    johnDoe: '30000000-0000-0000-0000-000000000001',
-    janeSmith: '30000000-0000-0000-0000-000000000002',
-  },
+  students: demoIdentity.students,
   enrollments: {
     johnCentralT1: '40000000-0000-0000-0000-000000000001',
     janeCentralT1: '40000000-0000-0000-0000-000000000002',
@@ -128,9 +119,10 @@ const ids = {
   },
 };
 
-// Seeds `db` (the DATABASE_URL database by default); the seed spec passes its
-// scratch database.
-export async function seedDatabase(db: NodePgDatabase = defaultDb) {
+// Writes the demo school, including accounts with published passwords. There is
+// no default target: the CLI passes the guarded demo database and the seed spec
+// its scratch database.
+export async function seedDatabase(db: NodePgDatabase) {
   console.log('Seeding database...');
   const hashedAdminPassword = hashPassword('ULJaEJT9j8y8DeAQ');
   const hashedTeacherPassword = hashPassword('37WTW9BZm2gnQkYn');
@@ -144,7 +136,7 @@ export async function seedDatabase(db: NodePgDatabase = defaultDb) {
     .insert(institutions)
     .values({
       id: ids.institution,
-      name: 'Colegio Central',
+      name: demoIdentity.institution.name,
       // SI-R1: the school's sender identity, so the demo school can send.
       senderName: 'Colegio Central',
       replyToEmail: 'office@central.example.com',
@@ -760,25 +752,33 @@ export async function seedDatabase(db: NodePgDatabase = defaultDb) {
   console.log('Seed complete');
 }
 
-// Importing this module (the seed spec does) must not run the CLI.
-if (require.main === module) {
+async function main() {
   dotenv.config();
 
   const flags = parseFlags(process.argv.slice(2), []);
 
   if (flags.help) {
     renderHelp(
-      'Seed the database with initial data.',
-      ['npm run db:seed'],
+      'Seed a local demo database with synthetic data. Never use it for a real school: see school:provision.',
+      ['EDUNIC_DEMO_DATABASE_URL=postgres://user:pass@127.0.0.1:5432/edunic_demo npm run db:seed'],
       [],
     );
-    process.exit(0);
+    return;
   }
 
-  requireEnv('DATABASE_URL');
+  const { db, pool } = await openDemoDatabase(process.env);
 
-  seedDatabase().catch((error) => {
+  try {
+    await seedDatabase(db);
+  } finally {
+    await pool.end();
+  }
+}
+
+// Importing this module (the seed spec does) must not run the CLI.
+if (require.main === module) {
+  main().catch((error) => {
     console.error(getCliErrorMessage(error));
-    process.exit(1);
+    process.exitCode = 1;
   });
 }

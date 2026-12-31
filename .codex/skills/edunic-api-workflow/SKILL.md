@@ -1,6 +1,6 @@
 ---
 name: edunic-api-workflow
-description: Implement or extend backend modules in the Edunic monorepo. Use when working on Fastify API endpoints, Zod validation, tenant-scoped CRUD, Swagger/OpenAPI docs, or roadmap-driven academic modules such as students, institutions, enrollments, grades, attendance, and academic periods. Also use when deciding the next module from the project roadmap or when a new module request requires its own branch.
+description: Implement or extend backend modules in the Edunic monorepo. Use when working on Fastify API endpoints, Zod validation, school-local CRUD, Swagger/OpenAPI docs, or roadmap-driven academic modules such as students, school settings, enrollments, grades, attendance, and academic periods. Also use when deciding the next module from the project roadmap or when a new module request requires its own branch.
 ---
 
 # Edunic API Workflow
@@ -15,7 +15,7 @@ Implement backend changes in the Edunic monorepo with the repo's existing struct
 - Put orchestration and business rules in `application/`.
 - Put data access in `infrastructure/`.
 - Keep routes thin and focused on HTTP input/output.
-- Scope every tenant-owned query by `institution_id`.
+- Enforce local role and record ownership.
 - Do not bypass migrations for schema changes.
 
 ## Behavioral Guidelines
@@ -68,24 +68,13 @@ For new API modules, follow the shape already used in `apps/edunic-api/src/modul
 6. Update `apps/edunic-api/src/docs/openapi.ts` so the endpoint appears in `/docs`.
 7. Verify with `nx build api` and `nx lint api`.
 
-## Tenant Rules
+## School access
 
-- Treat institutions as the tenant root.
-- For tenant-owned entities such as students, enrollments, grades, attendance, classrooms, and academic periods, require tenant scoping in repository queries.
-- If an endpoint operates inside a tenant context, use the request header `x-institution-id` unless the module is the tenant root itself.
-- Protect deletes when dependent academic records still exist.
+One installation serves one school. Enforce role, classroom and family relationships. Protect dependent records. Use the school profile for settings.
 
 ## Roadmap Order
 
-Use the Phase 1 order from `AGENTS.md` when the user asks what to build next:
-
-1. Students
-2. Enrollments
-3. Grades
-4. Attendance
-5. Academic periods
-
-After Phase 1, continue with compliance/reporting, then extensions, then SaaS features.
+Follow docs/roadmap.md and existing DevPulse priorities.
 
 ## Working Style
 

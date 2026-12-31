@@ -1,0 +1,14 @@
+{
+  "name": "edunic-feasibility-full-api",
+  "main": "full-api.ts",
+  "tsconfig": "./tsconfig.full-api.json",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "enable_nodejs_http_server_modules"],
+  "workers_dev": false,
+  "vars": {
+    "JWT_SECRET": "synthetic-feasibility-only",
+    "DATABASE_URL": "postgres://edunic_spike:edunic_spike_local_only@127.0.0.1:55432/edunic_spike",
+    "REDIS_URL": "redis://127.0.0.1:56379",
+    "EVENT_BUS_BACKEND": "redis",
+  },
+}

@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { runMigrations, runMigrationsDown } from '@edunic/source/db';
+import { runMigrationsDown } from '@edunic/source/db';
 import { runMigrationsUpTo } from '../helpers/migrations';
 
 // The institution merge is the one migration whose effect cannot be replayed
@@ -55,7 +55,7 @@ describe('migration 0010 single school merge', () => {
 
     // Migrate up, then roll the merge back so the seed data below lands on
     // the pre-merge schema.
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
     // 0016, 0015, 0014, 0013, 0012, 0011 and the merge come off in order.
     await withScratchDatabaseUrl(runMigrationsDown);
     await withScratchDatabaseUrl(runMigrationsDown);
@@ -350,7 +350,7 @@ describe('migration 0010 single school merge', () => {
   });
 
   it('then applies 0015 on the merged data: one school, no school column', async () => {
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
 
     const applied = await db().query(
       'select count(*)::int as count from drizzle.__drizzle_migrations'

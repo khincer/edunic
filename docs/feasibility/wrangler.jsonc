@@ -1,0 +1,28 @@
+{
+  "name": "edunic-feasibility-local",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "enable_nodejs_http_server_modules"],
+  "workers_dev": false,
+  "hyperdrive": [
+    {
+      "binding": "SCHOOL_DB",
+      "id": "00000000000000000000000000000000",
+      "localConnectionString": "postgres://edunic_spike:edunic_spike_local_only@127.0.0.1:55432/edunic_spike",
+    },
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "JOBS", "queue": "edunic-feasibility-local-jobs" },
+    ],
+    "consumers": [
+      {
+        "queue": "edunic-feasibility-local-jobs",
+        "max_batch_size": 5,
+        "max_batch_timeout": 1,
+        "max_retries": 2,
+      },
+    ],
+  },
+  "triggers": { "crons": ["*/15 * * * *"] },
+}

@@ -1,49 +1,9 @@
-# Dashboard Demo Walkthrough
+# Synthetic school walkthrough
 
-## Local URLs
+Use the [isolated demo](deployment/demo-environment.md) and operator-provided test accounts only. Record the release and use fictitious students. Disable external email.
 
-- Frontend: http://localhost:3003
-- API: http://localhost:3002
-- API docs: http://localhost:3002/docs
-
-## Required Environment
-
-- `JWT_SECRET`: any stable local secret, for example `local-dev-secret`
-- `DATABASE_URL`: PostgreSQL connection string used by Drizzle
-- `PORT`: API port, typically `3002` for the demo run
-- `NEXT_PUBLIC_API_URL`: frontend API base URL, typically `http://localhost:3002`
-
-## Demo Institution
-
-- Central institution ID: `10000000-0000-0000-0000-000000000001`
-- North institution ID: `10000000-0000-0000-0000-000000000002`
-
-## Demo Credentials
-
-- Admin: `admin@central.edu` / `admin1234`
-- Teacher: `teacher@central.edu` / `teacher1234`
-- Parent: `parent@central.edu` / `parent1234`
-- Cross-tenant admin: `admin@north.edu` / `admin1234`
-
-## Walkthrough Order
-
-1. Log in as the Central admin and open `/admin/dashboard`.
-2. Confirm billing is absent from navigation, module status, and dashboard cards.
-3. Visit Students, Enrollments, Grades & Attendance, and Reports from the admin shell.
-4. Download a student academic report from `/admin/reports`.
-5. Log in as the teacher and open `/teachers`; verify only assigned classroom data appears.
-6. Log in as the parent and open `/parents`; verify only linked students, family notifications, assignments, events, and messages appear.
-7. Use the North admin credentials to confirm tenant data stays separate from Central.
-
-## Seed And Verification
-
-Run these commands from the workspace root:
-
-```bash
-npm run db:migrate
-npm run db:seed
-PORT=3002 JWT_SECRET=local-dev-secret npm run dev:api
-NEXT_PUBLIC_API_URL=http://localhost:3002 npm run dev:fe -- --port 3003
-```
-
-The current demo intentionally excludes billing. Keep `billing_module` disabled and out of dashboard visibility until the billing phase resumes.
+1. Sign in at /admin/login as a director. Open /admin/settings, confirm the single profile and inspect local flags and extensions. Check audit access.
+2. Prepare two classrooms, a subject, period, teacher and two families with separate enrollments. Verify /admin/dashboard totals against the synthetic roster.
+3. In a separate session use /teachers/login. Verify only assigned work, enter attendance and a grade, then check the family view at /parents/login. Confirm the other child's report cannot be opened by changing the ID.
+4. Check an in-app notification, a simulated email failure and a payment receipt. Refresh each screen and verify expected state. Sign out and confirm protected data cannot be retrieved again.
+5. Record mismatches without copying private data. Cross-installation tests require a second isolated installation.

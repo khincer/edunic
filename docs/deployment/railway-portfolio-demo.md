@@ -1,5 +1,7 @@
 # Railway Portfolio Demo
 
+> **Legacy configuration only.** Do not deploy from this snapshot. See the [transition plan](railway-cutover-rollback.md). The current worker requires Redis Streams. Hosted demo seeding is not supported. Verify live hosting separately.
+
 Use this setup for a public portfolio demo. It deploys the API, the unified web app, and a separate PostgreSQL database inside one Railway project.
 
 ## Services
@@ -49,20 +51,11 @@ After setting variables, redeploy both GitHub-backed services.
 
 ## Demo data
 
-The API demo config runs this before startup:
+The API demo config runs only `npm run db:migrate` before startup, the same as `/railway.api.json`. A new hosted database has no school, accounts or students.
 
-```sh
-npm run db:migrate && npm run db:seed
-```
+Do not seed a hosted database. The seed creates accounts with published passwords, and nothing proves that a hosted database is synthetic. `db:seed` refuses any target that is not a [local demo database](demo-environment.md#local-demo-database). Use that local database for demos with sample data.
 
-The seed script is idempotent and creates demo institutions, users, students, enrollments, grades, attendance, extensions, and feature flags. Demo login accounts:
-
-- `admin@central.edu` / `admin1234`
-- `teacher@central.edu` / `teacher1234`
-- `parent@central.edu` / `parent1234`
-- `admin@north.edu` / `admin1234`
-
-Use `/railway.api.json` instead of `/railway.demo-api.json` for non-demo environments where automatic seeding is not desired.
+Earlier versions of this config ran the seed on every deploy. A database deployed that way still holds the demo accounts. Remove them or retire the database before exposing it.
 
 ## Verification
 
@@ -70,5 +63,4 @@ After deploy:
 
 1. Open the API public URL plus `/health`; it should return a healthy JSON response.
 2. Open the web public URL; it should render the Edunic portal.
-3. Log in with one of the demo accounts.
-4. Confirm the web app calls the API domain configured in `NEXT_PUBLIC_API_URL`.
+3. Confirm the web app calls the API domain configured in `NEXT_PUBLIC_API_URL`.

@@ -1,5 +1,7 @@
 # Remaining plan — `school-roles-single-tenant`
 
+> Historical snapshot only. The [roadmap](docs/roadmap.md) supersedes this checklist. Migration 0015, classroom activity, reports history, CSV and settings pages exist at 7a116a2.
+
 Status as of 2026-10-25. Source of truth for the full plan: Engram `sdd/school-roles-single-tenant/tasks` (#995); slice evidence lives in Engram `sdd/school-roles-single-tenant/apply-progress-*`.
 
 ## Where things stand

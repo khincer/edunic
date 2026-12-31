@@ -1,6 +1,8 @@
 # Railway Staging Deployment
 
-This repo uses Railway for staging deployments. The monorepo should be deployed as two Railway services from the same GitHub repository:
+> **Legacy configuration only.** Do not deploy from this snapshot. See the [transition plan](railway-cutover-rollback.md). The current worker requires Redis Streams. Hosted demo seeding is not supported. Verify live hosting separately.
+
+This guide describes a possible Railway configuration. The monorepo should be deployed as two Railway services from the same GitHub repository:
 
 - `edunic-api-staging` for the Fastify API
 - `edunic-web-staging` for the unified Next.js frontend
@@ -10,9 +12,9 @@ This repo uses Railway for staging deployments. The monorepo should be deployed 
 
 - `railway.json` is the default Railway config and deploys the API service. Railway reads this file automatically when no custom config file path is set.
 - `railway.api.json` configures the API service build, migration, start command, health check, and watch paths.
-- `railway.demo-api.json` configures the API for portfolio demos and runs migrations plus the seed script before startup.
+- `railway.demo-api.json` configures the API for portfolio demos. It runs migrations only and loads no demo data.
 - `railway.web.json` configures the frontend service build, start command, health check, and watch paths.
-- `.github/workflows/railway-ci.yml` runs build and lint checks for both `api` and `edunic-fe`.
+- `.github/workflows/railway-ci.yml` runs provider-neutral CI for the Node API, Redis worker and both frontend build modes. See the [CI commands and local evidence](../feasibility/ci-stabilization.md).
 
 ## Railway setup
 
@@ -76,6 +78,6 @@ If the API pre-deploy migration fails, first confirm the API service has `DATABA
 ## Notes
 
 - Do not run schema changes manually in Railway. Add migrations and let the API pre-deploy command run them.
-- Use `docs/deployment/railway-portfolio-demo.md` for the public portfolio demo setup with seeded demo data.
-- Redis is still not required for the current staging setup. Add a Railway Redis service later when the event bus is switched to Redis.
+- Use `docs/deployment/railway-portfolio-demo.md` for the public portfolio demo setup. Sample data is available only in a [local demo database](demo-environment.md#local-demo-database).
+- The earlier two-service example omits the worker and Redis. It cannot validate background delivery.
 - Keep `NEXT_PUBLIC_API_URL` pointed at the public API URL because browser requests originate from the user's device, not Railway private networking.

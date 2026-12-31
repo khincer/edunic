@@ -7,9 +7,9 @@ This project is a **single-school academic management platform**. One deployment
 - Student management
 - Enrollments
 - Grades & attendance
-- Government compliance (MINED)
+- MINED reporting subject to school validation
 - Extension system (modular features)
-- Role-based access (director, vice-director, teacher, parent, student)
+- Role-based access (director, vice_director, subdirector, teacher, parent)
 
 ---
 
@@ -43,7 +43,7 @@ This project is a **single-school academic management platform**. One deployment
 - One deployment serves exactly one school. There is no tenant dimension.
 - New tables and queries MUST NOT add or require `institution_id`.
 - The `institutions` table survives only as the single configuration row (school name, sender identity, reply-to). It is not a tenant selector.
-- Migration status: the data merge landed in migrations `0009`–`0011`, and `user_roles` already holds one role per user. The code sweep that removes the remaining `institution_id` filters is still in progress. While it runs, do not add new tenant scoping, and remove it in any module you touch.
+- Migration 0015 removed old scoping columns. Never consolidate real schools. Provisioning needs independent proof.
 
 ### 5. Feature Flags
 
@@ -90,133 +90,9 @@ difference as a product decision, not an assumption.
 
 ---
 
-## 🚀 Development Phases
+## Delivery order
 
----
-
-# 🥇 Phase 1 — MVP Foundation
-
-### 🎯 Goal:
-
-Core academic system working end-to-end
-
-### ✅ Deliverables:
-
-#### Core Domains
-
-- Students CRUD
-- Enrollments system
-- Academic periods
-- Grades submission
-- Attendance tracking
-
-#### Backend
-
-- Fastify API setup
-- Drizzle ORM integration
-- PostgreSQL schema
-- Basic validation (Zod)
-
-#### Infra
-
-- Docker (API + Postgres + Redis)
-- Nx workspace configured
-
----
-
-### 📌 Key Tasks
-
-- [ ] Implement students module
-- [ ] Implement enrollments module
-- [ ] Implement grades module
-- [ ] Implement attendance module
-- [ ] Implement academic periods
-- [ ] Add DB constraints (unique, checks)
-- [ ] Seed initial data
-- [ ] Deploy staging environment
-
----
-
-# 🥈 Phase 2 — Compliance & Reporting
-
-### 🎯 Goal:
-
-Meet academic and government requirements
-
-### ✅ Deliverables:
-
-- Grade averages (bimestral & annual)
-- Promotion logic (pass/fail)
-- Reporting system (PDF/export)
-- Parent access (read-only)
-- Teacher dashboards
-
----
-
-### 📌 Key Tasks
-
-- [ ] Compute academic averages
-- [ ] Implement promotion rules
-- [ ] Build reporting endpoints
-- [ ] Generate PDF reports (worker)
-- [ ] Add guardians system
-- [ ] Add audit logs
-- [ ] Add role-based access control
-
----
-
-# 🥉 Phase 3 — Extensions System
-
-### 🎯 Goal:
-
-Make system customizable per school
-
-### ✅ Deliverables:
-
-- Event-driven architecture
-- Extension registry
-- Custom fields system
-- Marketplace-ready structure
-
----
-
-### 📌 Key Tasks
-
-- [ ] Implement event bus (initial: in-memory)
-- [ ] Define domain events
-- [ ] Build extension registry
-- [ ] Implement custom fields
-- [ ] Create first extension (notifications)
-- [ ] Upgrade event system (Redis Streams)
-
----
-
-# 🏆 Phase 4 — SaaS Features
-
-### 🎯 Goal:
-
-Commercial-ready platform
-
-### ✅ Deliverables:
-
-- Billing system
-- Parent portal
-- Notifications system
-- Analytics dashboards
-- Multi-school management → out of scope; one school per deployment
-
----
-
-### 📌 Key Tasks
-
-- [ ] Implement billing module
-- [ ] Build parent UI
-- [ ] Add push/email notifications
-- [ ] Build analytics dashboards
-- [ ] Add subscription system
-- [ ] Launch production
-
----
+Use the [V1 roadmap](docs/roadmap.md) and [specification](docs/single-school-v1.md). Preserve DevPulse IDs. Treat infrastructure as proposed until evidence passes each gate. Use Kiri and synthetic records for isolated checks.
 
 ## 🔐 Core Rules (Non-Negotiable)
 
@@ -241,7 +117,7 @@ Commercial-ready platform
 ## 🧩 Feature Flags Strategy
 
 - All new features must be behind flags
-- Flags are global. The per-institution dimension is being removed.
+- Flags apply within this installation.
 
 Example:
 

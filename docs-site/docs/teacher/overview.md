@@ -12,8 +12,8 @@ assigned classrooms.
 
 ## Prerequisites
 
-- A `teacher` account, or an `admin` account using the teacher workspace.
-- Sign in at `/teachers/login`. The login page accepts `teacher` and `admin`; a `parent`
+- A `teacher` account, or an administrative account using the teacher workspace.
+- Sign in at `/teachers/login`. The login page accepts teachers and administrative staff; a `parent`
   account is rejected there.
 
 ## The workspace
@@ -52,9 +52,7 @@ The top bar shows the current section, your email and role, and **Sign out**.
   items.
 - Messages show only threads where you are the sender or recipient.
 
-Teacher **writes** are role-gated, not roster-gated. The API accepts an attendance mark or
-grade for any enrollment id in the institution. The app only offers your roster, but do not
-treat a teacher token as row-level security.
+Use only assigned classrooms, enrollments and subjects. Report unexpected access.
 
 ## In the app
 
@@ -67,8 +65,7 @@ treat a teacher token as row-level security.
 
 ```bash
 curl "http://localhost:3000/dashboard/teacher" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "X-Institution-Id: $INSTITUTION_ID"
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 ## Expected result
@@ -100,7 +97,7 @@ curl "http://localhost:3000/dashboard/teacher" \
 }
 ```
 
-An `admin` token can call this endpoint too; in that case the data is not filtered to a
+An administrative token can call this endpoint too; in that case the data is not filtered to a
 teacher's assignments.
 
 ## If it fails
@@ -109,7 +106,6 @@ teacher's assignments.
 |--------|------|---------|-------|
 | 401 | `UNAUTHORIZED` | `Authentication is required` / `Token expired` | Sign in again |
 | 403 | `FORBIDDEN` | `You do not have permission to perform this action` | A parent token called the teacher dashboard |
-| 404 | `NOT_FOUND` | `Institution not found` | The token's institution no longer exists |
 
 ## What is not available yet
 

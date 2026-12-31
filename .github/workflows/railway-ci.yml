@@ -2,72 +2,117 @@ name: Railway CI
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
   push:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
 
 concurrency:
   group: railway-ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TZ: UTC
+  NX_NO_CLOUD: 'true'
+  NX_DAEMON: 'false'
+  NEXT_TELEMETRY_DISABLED: '1'
+
 jobs:
-  checks:
-    name: Build And Lint
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm exec --offline -- nx run api:build --skip-nx-cache
+      - run: node --check dist/apps/api/main.cjs
+      - run: npm exec --offline -- nx run api:lint --skip-nx-cache
+      - run: npm exec --offline -- tsc --noEmit -p apps/edunic-api/tsconfig.typecheck.json
+      - run: npm exec --offline -- nx run edunic-fe:lint --skip-nx-cache
+      - run: npm exec --offline -- tsc --noEmit -p apps/edunic-fe/tsconfig.json
+      - name: Export and exercise static frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:18781
+          JWT_SECRET: edunic_ci_artifact_marker
+        run: |
+          npm exec --offline -- nx run edunic-fe:export --skip-nx-cache
+          python3 tools/smoke-web.py export
+      - name: Rebuild and exercise standalone rollback
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:18781
+        run: |
+          npm run build:fe
+          python3 tools/smoke-web.py standalone
+
+  test:
+    name: Test ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: api
+            bus: memory
+          - suite: worker
+            bus: redis
     services:
       postgres:
-        image: postgres:16
+        image: postgres@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: edu_platform_test
-        ports:
-          - 5432:5432
+          POSTGRES_USER: ci_fixture
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: edunic_ci
+        ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U postgres -d edu_platform_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
+          --health-cmd "pg_isready -U ci_fixture -d edunic_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          node-version: 20
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.1'
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build API
-        run: npx nx build api
-
-      - name: Lint API
-        run: npx nx lint api
-
-      - name: Typecheck API
-        run: npx tsc --noEmit -p apps/edunic-api/tsconfig.typecheck.json
-
-      - name: Run database migrations
-        run: npm run db:migrate
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Migrate clean fixture, repeat and run full suite
         env:
-          TZ: UTC
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/edu_platform_test
+          NODE_ENV: test
+          DATABASE_URL: postgres://ci_fixture:fixture_only@127.0.0.1:5432/edunic_ci
+          REDIS_URL: redis://127.0.0.1:6379
+          IDEMPOTENCY_REDIS_URL: redis://127.0.0.1:6379
+          JWT_SECRET: synthetic-ci-only
+          EVENT_BUS_BACKEND: ${{ matrix.bus }}
+          RESEND_API_KEY: re_synthetic_never_send
+          EMAIL_FROM_ADDRESS: no-reply@edunic.test
+          EMAIL_REPLY_TO: support@edunic.test
+          SUITE: ${{ matrix.suite }}
+        run: |
+          npm run db:migrate
+          npm run db:migrate
+          npm exec --offline -- nx run "${SUITE}:test" --runInBand --silent --skip-nx-cache
 
-      - name: Test API
-        run: npx nx test api -- --runInBand
-        env:
-          TZ: UTC
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/edu_platform_test
-          JWT_SECRET: test-jwt-secret
-
-      - name: Build frontend
-        run: npx nx build edunic-fe
-
-      - name: Lint frontend
-        run: npx nx lint edunic-fe
+  # Preserve the existing required check across every independent job.
+  checks:
+    name: Build And Lint
+    if: ${{ always() }}
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.build.result }}" = success && test "${{ needs.test.result }}" = success

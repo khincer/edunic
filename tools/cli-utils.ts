@@ -107,7 +107,8 @@ export function getCliErrorMessage(error: unknown): string {
     return [
       'Database schema is missing or not migrated.',
       'Run: npm run db:migrate',
-      'Then seed the local school if needed: npm run db:seed',
+      'For an operational school, then run: npm run school:provision',
+      'For a local demo database only: npm run db:seed',
       `Original database error: ${postgresError.message ?? 'relation does not exist'}`,
     ].join('\n');
   }

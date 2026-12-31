@@ -12,7 +12,7 @@ pre-existing ones (owner decision, P4-R6).
 - `npm run db:migrate:down` runs `libs/db/src/run-migrations-down.ts`: it rolls
   back **one step** — the last applied journal entry — by executing its sibling
   `NNNN_*.down.sql` and deleting its row from `drizzle.__drizzle_migrations`.
-  Run it repeatedly to walk further back (0008 → 0007 → … → 0000).
+  Review down scripts and backups before any rollback.
 - Both commands require `DATABASE_URL`.
 
 Rules:
@@ -27,20 +27,34 @@ Rules:
 
 ## Rollback procedure (failed deploy)
 
-1. Identify how far the deploy got: `SELECT * FROM drizzle.__drizzle_migrations ORDER BY id;`
-2. Roll back one step at a time with `npm run db:migrate:down` until the schema
-   is at the last known-good state (each run prints success or a clear error).
-3. Redeploy the previous release with `npm run db:migrate` — re-applying over a
-   fully rolled-back chain is a clean no-op rebuild.
+Freeze writes. Inspect the journal, code version and down scripts. Destructive steps require a verified pre-change restore point. Rehearse in isolation and reconcile later writes. A schema reversal cannot recover discarded data. See [restore gates](deployment/backups-and-restore.md).
 
 Automated proof: `apps/edunic-api/test/integration/migration-rollback.spec.ts`
-runs **up → down → up** for the whole chain (0000–0008) against a real
+runs **up → down → up** for the journal chain (verify coverage before release) against a real
 Postgres scratch database, plus per-step rollback and the empty-state error;
 `apps/edunic-api/test/integration/migration-email-deliveries.spec.ts` adds the
 constraint (blank-string and status CHECKs, unique ledger key) and
 down-then-up reversal proof for 0007 and 0008.
 
-## Migration reference
+## Single-school conversion | Historical evidence
+
+**Danger.** 0010 repoints and deletes rows. Never use it to combine real schools. Stop before running pending migrations against ambiguous data. Its down script cannot reconstruct original ownership. Only a verified pre-change backup can recover it. Validate the full chain on an isolated synthetic database using [TLS migration guidance](deployment/supabase-postgresql.md).
+
+| Journal entry | Effect and rollback risk |
+|---|---|
+| 0009_single_school_expand | Adds local roles, subjects, topics, links and payments. Down can discard new records. |
+| 0010_single_school_merge | Seeded consolidation, duplicate resolution and backfills. Irreversible data changes. |
+| 0011_single_school_subjects | Moves grades and assignments to catalog references. Check names and topics before reversal. |
+| 0012_payments_receipt_numbers | Adds receipt sequence and indexes. Reconcile issued numbers before rollback. |
+| 0013_roles_director_drop_user_institution_roles | Converts admin to director and drops legacy mappings. DDL cannot restore old memberships. |
+| 0014_single_school_default | Temporary default for transitional inserts. Verify application compatibility before removal. |
+| 0015_single_school_contract | Destructive. Requires compatible API and worker first. Rejects multiple rows but allows zero. Removes 18 scope columns, two override tables and the helper. Restored structures cannot recover discarded settings. |
+
+## School provisioning after 0016
+
+0017 adds a unique constant index to `institutions`, the school time zone and currency, and a reference to the first director. The migration rejects an ambiguous installation before changing its schema. Existing profiles retain their IDs and data. Roll back the application with the expansion in place. The down script refuses to discard configured values. See the [offline setup and rollback procedure](deployment/school-provisioning.md).
+
+## Migration reference (historical schemas)
 
 | # | File | Purpose | Objects touched | Down does | Data safety |
 |---|------|---------|-----------------|-----------|-------------|
