@@ -50,6 +50,10 @@ down-then-up reversal proof for 0007 and 0008.
 | 0014_single_school_default | Temporary default for transitional inserts. Verify application compatibility before removal. |
 | 0015_single_school_contract | Destructive. Requires compatible API and worker first. Rejects multiple rows but allows zero. Removes 18 scope columns, two override tables and the helper. Restored structures cannot recover discarded settings. |
 
+## School provisioning after 0016
+
+0017 adds a unique constant index to `institutions`, the school time zone and currency, and a reference to the first director. The migration rejects an ambiguous installation before changing its schema. Existing profiles retain their IDs and data. Roll back the application with the expansion in place. The down script refuses to discard configured values. See the [offline setup and rollback procedure](deployment/school-provisioning.md).
+
 ## Migration reference (historical schemas)
 
 | # | File | Purpose | Objects touched | Down does | Data safety |

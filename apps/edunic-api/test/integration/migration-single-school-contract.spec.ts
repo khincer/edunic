@@ -1,5 +1,6 @@
 import pg from 'pg';
-import { runMigrations, runMigrationsDown } from '@edunic/source/db';
+import { runMigrationsDown } from '@edunic/source/db';
+import { runMigrationsUpTo } from '../helpers/migrations.js';
 
 // Migration 0015 is the contract step of the single-school change (TEN-01..05,
 // NFR-04): the 18 institution_id columns, the two per-school tables and
@@ -261,7 +262,7 @@ describe('migration 0015 single school contract', () => {
   };
 
   it('is applied by the migrator and leaves no institution_id column anywhere', async () => {
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
 
     expect(await appliedCount()).toBe(17);
     expect(await institutionIdColumns()).toEqual([]);
@@ -442,7 +443,7 @@ describe('migration 0015 single school contract', () => {
       [OTHER_SCHOOL]
     );
 
-    await expect(withScratchDatabaseUrl(runMigrations)).rejects.toThrow();
+    await expect(withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'))).rejects.toThrow();
 
     expect(await appliedCount()).toBe(15);
     expect(await institutionIdColumns()).toHaveLength(
@@ -455,7 +456,7 @@ describe('migration 0015 single school contract', () => {
   it('up -> down -> up is stable and keeps every row', async () => {
     await db().query('DELETE FROM institutions WHERE id = $1', [OTHER_SCHOOL]);
 
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
     expect(await appliedCount()).toBe(17);
     expect(await institutionIdColumns()).toEqual([]);
     expect(await seededCounts()).toEqual(SEEDED);
@@ -466,7 +467,7 @@ describe('migration 0015 single school contract', () => {
     expect(await appliedCount()).toBe(15);
     expect(await seededCounts()).toEqual(SEEDED);
 
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
     expect(await appliedCount()).toBe(17);
     expect(await institutionIdColumns()).toEqual([]);
     expect(await foreignKeysToInstitutions()).toEqual([]);

@@ -13,6 +13,8 @@ import {
   jsonb,
   primaryKey,
   unique,
+  uniqueIndex,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
 /* =========================================================
@@ -24,6 +26,9 @@ export const institutions = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     name: text('name').notNull(),
+    timezone: text('timezone'),
+    currency: text('currency'),
+    firstDirectorId: uuid('first_director_id').references((): AnyPgColumn => users.id),
     // The school's sender identity (design D4). Both nullable: the envelope
     // From: stays the platform-verified EMAIL_FROM_ADDRESS, so a NULL
     // sender_name means "unconfigured" and nothing is sent (SI-R1, SI-R3).
@@ -32,6 +37,11 @@ export const institutions = pgTable(
     createdAt: timestamp('created_at').defaultNow(),
   },
   (t) => ({
+    singleSchool: uniqueIndex('institutions_single_school').on(sql`(true)`),
+    provisionedProfile: check(
+      'institutions_provisioned_profile_check',
+      sql`${t.firstDirectorId} is null or (${t.timezone} is not null and length(trim(${t.timezone})) > 0 and ${t.currency} is not null and ${t.currency} ~ '^[A-Z]{3}$')`
+    ),
     senderNameNotBlank: check(
       'institutions_sender_name_not_blank_check',
       sql`${t.senderName} is null or length(trim(${t.senderName})) > 0`

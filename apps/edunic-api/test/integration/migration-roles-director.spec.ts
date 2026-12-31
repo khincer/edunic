@@ -1,5 +1,6 @@
 import pg from 'pg';
-import { runMigrations, runMigrationsDown } from '@edunic/source/db';
+import { runMigrationsDown } from '@edunic/source/db';
+import { runMigrationsUpTo } from '../helpers/migrations.js';
 
 // Migration 0013 renames the `admin` role to `director` and drops the
 // `user_institution_roles` table. It only takes effect if the migrator knows
@@ -91,7 +92,7 @@ describe('migration 0013 roles director', () => {
   }
 
   it('is applied by the migrator: user_institution_roles is gone', async () => {
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
 
     expect(await appliedCount()).toBe(17);
     expect(await tableExists('user_institution_roles')).toBe(false);
@@ -118,7 +119,7 @@ describe('migration 0013 roles director', () => {
       [ADMIN_USER, TEACHER_USER]
     );
 
-    await withScratchDatabaseUrl(runMigrations);
+    await withScratchDatabaseUrl(() => runMigrationsUpTo('0016_student_names'));
 
     expect(await appliedCount()).toBe(17);
     expect(await roleOf(ADMIN_USER)).toBe('director');

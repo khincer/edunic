@@ -8,7 +8,7 @@ One operational installation serves exactly one school. Give each school its own
 
 No shared tenant control plane, school selector, cross-school routing, marketplace or platform subscription billing. A school may record tuition and issue receipts locally. Keep optional capabilities configurable for public and private schools. The public landing page offers role-specific sign-in. Academic and financial data require authorized API access.
 
-The institutions table stores the local profile with name, sender identity and reply-to address. GET and PATCH /school-profile support administrative users. A profile ID identifies a record only. Migration 0015 checks for multiple rows during conversion and permits zero. The repository reads the oldest row. Neither behavior proves deterministic provisioning.
+The institutions table stores the local profile with name, sender identity and reply-to address. GET and PATCH /school-profile support administrative users. A profile ID identifies a record only. Migration 0017 enforces a single profile at the database level and preserves an empty pre-setup state. The [offline setup CLI](deployment/school-provisioning.md) creates the school and its first director together. The repository refuses ambiguous legacy data.
 
 **Acceptance.** A clean installation must create one profile and one initial director through a controlled setup operation. Repeated and concurrent setup must preserve identity, reject conflicting input and recover safely from failure. Demonstrate independent upgrades and restore across two synthetic schools. Refuse ambiguous data and never combine real schools. Keep demo initialization unavailable in operational environments.
 

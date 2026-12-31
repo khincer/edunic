@@ -87,7 +87,7 @@ describe('DB constraints on a fresh database (P2-R7, P3-R4)', () => {
     const migrations = await scratch.query(
       'SELECT COUNT(*)::int AS count FROM drizzle.__drizzle_migrations'
     );
-    expect(migrations.rows[0]).toEqual({ count: 17 });
+    expect(migrations.rows[0]).toEqual({ count: 18 });
 
     const tables = [
       'users',

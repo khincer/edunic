@@ -6,15 +6,9 @@ import { ensureTestDatabaseReady, resetTestDatabase } from '../helpers/db.js';
 
 const MIGRATIONS_DIR = 'libs/db/src/migrations';
 
-// The down/up test re-applies 0010, which merges every school into one and
-// repoints their rows. Suites truncate when they start, not when they end, so
-// the previous suite's school and students are still here; when this suite's
-// school wins the merge, those students move onto it and afterAll cannot
-// delete it. Start from an empty database so the merge only sees our rows.
-beforeAll(async () => {
-  await ensureTestDatabaseReady();
-  await resetTestDatabase();
-});
+// The historical down/up checks create their own school in the scratch DB.
+beforeAll(ensureTestDatabaseReady);
+beforeEach(resetTestDatabase);
 
 
 async function columnExists(table: string, column: string) {

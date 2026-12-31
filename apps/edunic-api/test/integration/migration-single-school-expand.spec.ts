@@ -215,17 +215,10 @@ describe('migration 0009 single school expand', () => {
     // database is emptied first: rows left by other suites have no school.
     await resetTestDatabase();
 
-    // 0016, 0015, 0014, 0013, 0012, 0011, 0010 and 0009 come off in order:
+    // 0017, 0016, 0015, 0014, 0013, 0012, 0011, 0010 and 0009 come off in order:
     // each of them builds on what the previous one created, and the runner
     // keeps the journal in step.
-    await runMigrationsDown();
-    await runMigrationsDown();
-    await runMigrationsDown();
-    await runMigrationsDown();
-    await runMigrationsDown();
-    await runMigrationsDown();
-    await runMigrationsDown();
-    await runMigrationsDown();
+    for (let migration = 17; migration >= 9; migration--) await runMigrationsDown();
 
     expect(await tableName('user_roles')).toBeNull();
     expect(await tableName('subjects')).toBeNull();

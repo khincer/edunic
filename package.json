@@ -23,6 +23,7 @@
     "db:migrate:down": "tsx tools/migrate-down.ts",
     "db:reset": "tsx tools/reset-db.ts",
     "db:seed": "tsx tools/seed.ts",
+    "school:provision": "tsx tools/provision-school.ts",
     "user:create": "tsx tools/create-user.ts"
   },
   "private": true,

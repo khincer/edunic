@@ -38,7 +38,7 @@ export class InstitutionsRepository {
     return result.rows[0] ?? null;
   }
 
-  // The single school. The oldest row wins so the id stays stable.
+  // Refuse ambiguous legacy data even during a staged application upgrade.
   async findSingle() {
     const result = await this.db.execute<InstitutionRecord>(sql`
       select
@@ -48,10 +48,10 @@ export class InstitutionsRepository {
         reply_to_email as "replyToEmail",
         created_at as "createdAt"
       from institutions
-      order by created_at asc, id asc
-      limit 1
+      limit 2
     `);
 
+    if (result.rows.length > 1) throw new Error('Multiple school profiles exist');
     return result.rows[0] ?? null;
   }
 

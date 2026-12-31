@@ -1,5 +1,6 @@
-﻿{
+{
   "extends": "./tsconfig.spec.json",
+  "files": ["../../tools/provision-school.ts"],
   "compilerOptions": {
     "customConditions": null,
     "composite": false,

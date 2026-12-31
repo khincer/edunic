@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const institutionNameSchema = z
+export const institutionNameSchema = z
   .string()
   .trim()
   .min(1, 'Institution name is required')

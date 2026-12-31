@@ -1,4 +1,4 @@
-﻿import { sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { db } from '@edunic/source/db';
 import { createTestApp, createHttpClient } from '../helpers/app.js';
 import { createAuthHeaders } from '../helpers/auth.js';
@@ -12,6 +12,7 @@ import {
 describe('extensions routes (global, single school)', () => {
   let app: Awaited<ReturnType<typeof createTestApp>>;
   let client: ReturnType<typeof createHttpClient>;
+  let institution: Awaited<ReturnType<typeof createInstitutionFixture>>;
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -20,6 +21,7 @@ describe('extensions routes (global, single school)', () => {
 
   beforeEach(async () => {
     await resetTestDatabase();
+    institution = await createInstitutionFixture();
   });
 
   afterAll(async () => {
@@ -27,7 +29,6 @@ describe('extensions routes (global, single school)', () => {
   });
 
   async function headersFor(role: UserRole) {
-    const institution = await createInstitutionFixture();
     const user = await createUserFixture({
       role,
     });
