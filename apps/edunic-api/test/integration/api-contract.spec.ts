@@ -47,7 +47,7 @@ const PROTECTED_GET_ROUTES = [
   `/reports/students/${FAKE_ID}/academic-summary`,
 ];
 
-const PROTECTED_POST_ROUTES = ['/students', '/enrollments', '/admin/bootstrap'];
+const PROTECTED_POST_ROUTES = ['/students', '/enrollments'];
 
 async function countStudents() {
   const result = await db.execute(

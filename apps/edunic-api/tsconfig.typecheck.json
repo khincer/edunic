@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.spec.json",
-  "files": ["../../tools/provision-school.ts"],
+  "files": ["../../tools/provision-school.ts", "../../tools/reset-db.ts"],
   "compilerOptions": {
     "customConditions": null,
     "composite": false,

@@ -17,7 +17,7 @@
     "buildCommand": "npm run build:api"
   },
   "deploy": {
-    "preDeployCommand": "npm run db:migrate && npm run db:seed",
+    "preDeployCommand": "npm run db:migrate",
     "startCommand": "npm run start:api",
     "healthcheckPath": "/health",
     "healthcheckTimeout": 100,
